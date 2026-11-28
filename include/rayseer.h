@@ -501,6 +501,17 @@ namespace Rayseer
                 m_manager->StopAllEffects();
             }
 
+            // BeginScene中なら描画先を解除する
+            if (m_scene.active)
+            {
+                EndTextureMode();
+                m_scene.active = false;
+            }
+
+            //Rayseer本体独自のRenderTexture解放処理
+            ReleaseDistortionTexture();
+            ReleaseSceneTexture();
+
             for (auto& slot : m_effectSlots)
             {
                 slot.effect.Reset();
