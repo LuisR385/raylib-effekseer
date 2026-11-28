@@ -1171,6 +1171,22 @@ namespace Rayseer
             std::uint32_t generation = 1;
         };
 
+        //歪みテクスチャ用
+        struct DistortionState
+        {
+            RenderTexture2D backgroundRT = {};
+
+            bool enabled = false;
+        };
+
+        //任意 mainRT
+        struct SceneState
+        {
+            RenderTexture2D mainRT = {};
+
+            bool active = false;
+        };
+
         EffectAsset LoadEffectUtf16(const std::u16string& path)
         {
             if (!IsReady() || path.empty())
@@ -1240,6 +1256,91 @@ namespace Rayseer
             return IsReady() && handle.IsValid() && handle.owner_ == this &&
                    handle.sessionGeneration_ == m_sessionGeneration;
         }
+
+        bool EnsureRenderTexture(RenderTexture2D& target, int width , int height)
+        {
+
+            if (width <= 0 || height <= 0) {
+                return false;
+            }
+
+            // 生成済みかつサイズが同じなら再利用
+            if (IsRenderTextureValid(target) &&
+                target.texture.width == width &&
+                target.texture.height == height)
+            {
+                return true;
+            }
+
+            //現在のFrameBufferを子の変数に退避
+            const unsigned int previousFBO = rlGetActiveFramebuffer();
+
+            // 描画コマンドを確定させる
+            rlDrawRenderBatchActive();
+
+            if (target.id != 0 && target.id == previousFBO)
+            {
+                return false;
+            }
+
+
+            RenderTexture2D newTarget = LoadRenderTexture2D(width, height);
+
+
+            rlEnableFramebuffer(previousFBO);
+
+
+            if (!IsRenderTextureValid(newTarget))
+            {
+                if (newTarget.id != 0)
+                {
+                    UnloadRenderTexture(newTarget);
+                }
+
+                rlEnableFramebuffer(previousFBO);
+
+                TraceLog(
+                    LOG_ERROR,
+                    "Rayseer: Failed to create RenderTexture"
+                );
+
+                return false;
+            }
+
+            // 古いRenderTextureを解放
+            if (target.id != 0)
+            {
+                UnloadRenderTexture(target);
+            }
+
+            // 新しいRenderTextureへ置き換える
+            target = newTarget;
+
+            rlEnableFramebuffer(previousFBO);
+
+            return true;
+        }
+
+        bool EnsureSceneTexture(int width, int height)
+        {
+            return EnsureRenderTexture(
+                m_scene.mainRT,
+                width,
+                height
+            );
+        }
+
+        bool EnsureDistortionTexture(int width, int height)
+        {
+            return EnsureRenderTexture(
+                m_distortion.backgroundRT,
+                width,
+                height
+            );
+        }
+
+        DistortionState m_distortion;
+        SceneState m_scene;
 
         // Declaration order ensures effect assets, manager, then renderer are released.
         EffekseerRendererGL::RendererRef m_renderer;
