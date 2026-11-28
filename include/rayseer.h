@@ -1,5 +1,7 @@
 #ifndef RAYSEER_H
 #define RAYSEER_H
+#include "../../../Program Files/JetBrains/CLion 2026.3.0.1/bin/mingw/x86_64-w64-mingw32/include/minwindef.h"
+#include "../thirdparty/raylib/include/rlgl.h"
 
 #if defined(_WIN32)
 #ifndef NOMINMAX
@@ -1526,6 +1528,35 @@ namespace Rayseer
     inline bool IsPaused(EffectHandle handle)
     {
         return g_context.IsPaused(handle);
+    }
+
+    //NOTE : WIP
+    inline bool CaptureBackGround(unsigned int srcFBO , int width , int height)
+    {
+        //TODO : ゆがみ用テクスチャのフォールバック用判定の安全保障を入れる(ガードチェック)
+
+        //if(!EnsureDistortionTexture(width , height)) return false; <-予定
+
+        rlDrawRenderBatchActive();
+
+        rlBindFramebuffer(RL_READ_FRAMEBUFFER , srcFBO);
+
+        //TODO : effekseer専用のRTを用意する
+        rlBindFramebuffer(RL_DRAW_FRAMEBUFFER,NULL/**/);
+
+        constexpr int ColorBufferBit = 0x00004000;
+
+        rlBlitFramebuffer(
+            0, 0, width, height,
+            0, 0, width, height,
+            ColorBufferBit
+        );
+
+
+        rlEnableFramebuffer(srcFBO);
+
+        return true;
+
     }
 
 } // namespace Rayseer end
