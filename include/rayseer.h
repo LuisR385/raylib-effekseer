@@ -1339,6 +1339,59 @@ namespace Rayseer
             );
         }
 
+        inline bool CaptureBackGround(unsigned int srcFBO , int width , int height)
+        {
+            //TODO : ゆがみ用テクスチャのフォールバック用判定の安全保障を入れる(ガードチェック)
+
+            if(!EnsureDistortionTexture(width , height)) return false;
+
+            const unsigned int previousFBO = rlGetActiveFramebuffer();
+
+
+
+            // 現在の描画先をコピー元とする
+            if (sourceFBO != previousFBO)
+            {
+                return false;
+            }
+
+            rlDrawRenderBatchActive();
+
+            // 古い背景テクスチャへの参照を解除
+            m_renderer->SetBackground(0u);
+
+            const unsigned int destinationFBO = m_distortion.backgroundRT.id;
+
+            // 自分自身へのコピーを防止しとく
+            if (sourceFBO == destinationFBO)
+            {
+                return false;
+            }
+
+            //コピー元
+            rlBindFramebuffer(RL_READ_FRAMEBUFFER , srcFBO);
+
+            //// コピー先
+            rlBindFramebuffer(RL_DRAW_FRAMEBUFFER,destinationFBO);
+
+            constexpr int ColorBufferBit = 0x00004000;
+
+            rlBlitFramebuffer(
+                0, 0, width, height,
+                0, 0, width, height,
+                ColorBufferBit
+            );
+
+            //元のFramebufferに戻す
+            rlEnableFramebuffer(previousFBO);
+
+            //Effekseerに背景のテクスチャを渡しておく
+            m_renderer->SetBackground(m_distortion.backgroundRT.texture.id);
+
+            return true;
+
+        }
+
         DistortionState m_distortion;
         SceneState m_scene;
 
@@ -1631,34 +1684,7 @@ namespace Rayseer
         return g_context.IsPaused(handle);
     }
 
-    //NOTE : WIP
-    inline bool CaptureBackGround(unsigned int srcFBO , int width , int height)
-    {
-        //TODO : ゆがみ用テクスチャのフォールバック用判定の安全保障を入れる(ガードチェック)
 
-        //if(!EnsureDistortionTexture(width , height)) return false; <-予定
-
-        rlDrawRenderBatchActive();
-
-        rlBindFramebuffer(RL_READ_FRAMEBUFFER , srcFBO);
-
-        //TODO : effekseer専用のRTを用意する
-        rlBindFramebuffer(RL_DRAW_FRAMEBUFFER,NULL/**/);
-
-        constexpr int ColorBufferBit = 0x00004000;
-
-        rlBlitFramebuffer(
-            0, 0, width, height,
-            0, 0, width, height,
-            ColorBufferBit
-        );
-
-
-        rlEnableFramebuffer(srcFBO);
-
-        return true;
-
-    }
 
 } // namespace Rayseer end
 
