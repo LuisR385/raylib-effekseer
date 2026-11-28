@@ -86,6 +86,21 @@ if(NOT TARGET EffekseerRendererGL
   add_subdirectory(thirdparty/EffekseerRendererGL)
 endif()
 
+
+# -----------------------------------------------------------------------------
+# MinGW compiler optional
+# -----------------------------------------------------------------------------
+
+if(WIN32 AND TARGET EffekseerRendererGL)
+  target_link_libraries(EffekseerRendererGL
+    PRIVATE
+      opengl32
+      glu32
+  )
+endif ()
+
+
+
 # -----------------------------------------------------------------------------
 # Bridge target
 # -----------------------------------------------------------------------------

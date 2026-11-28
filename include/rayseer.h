@@ -26,9 +26,13 @@
 
 //TODO : TEST CHECK IF INCLUDE RAYMATH.H
 // raymath.h が存在してインクルード可能かチェックする
-// if has include check raymath.h. 
-#if has_include(<raymath.h>)
+// if has include check raymath.h.
+#if defined(__has_include)
+#if __has_include(<raymath.h>)
 #define RAYSEER_HAS_RAYMATH 1
+#else
+#define RAYSEER_HAS_RAYMATH 0
+#endif
 #else
 #define RAYSEER_HAS_RAYMATH 0
 #endif
