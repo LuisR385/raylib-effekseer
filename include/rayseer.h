@@ -1812,6 +1812,14 @@ namespace Rayseer
         return g_context.IsPaused(handle);
     }
 
+    inline bool BeginScene() {
+        return g_context.BeginScene();
+    }
+
+    inline bool EndScene() {
+        return g_context.EndScene();
+    }
+
 
 
 } // namespace Rayseer end
