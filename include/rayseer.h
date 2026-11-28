@@ -1,6 +1,7 @@
 #ifndef RAYSEER_H
 #define RAYSEER_H
 #include "../../../Program Files/JetBrains/CLion 2026.3.0.1/bin/mingw/x86_64-w64-mingw32/include/minwindef.h"
+#include "../thirdparty/raylib/include/raylib.h"
 #include "../thirdparty/raylib/include/rlgl.h"
 
 #if defined(_WIN32)
@@ -1130,6 +1131,18 @@ namespace Rayseer
             {
                 return false;
             }
+
+            if (m_distortion.enabled) {
+                if (!CaptureBackGround(rlGetActiveCamera(), GetRenderWidth(), GetRenderHeight())) {
+                    return false;
+                }
+
+            }
+            else {
+                m_renderer->SetBackground(0u);
+            }
+
+
 
             // BeginRendering already resets Effekseer's internal render-state cache.
             // Calling ResetRenderState before it would corrupt the state snapshot that
