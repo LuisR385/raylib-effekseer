@@ -1392,6 +1392,37 @@ namespace Rayseer
 
         }
 
+        void ReleaseSceneTexture()
+        {
+            if (m_scene.mainRT.id == 0)
+            {
+                return;
+            }
+
+            UnloadRenderTexture(m_scene.mainRT);
+
+            m_scene.mainRT = {};
+            m_scene.active = false;
+        }
+
+        void ReleaseDistortionTexture()
+        {
+            // Effekseer側の参照を解除
+            if (m_renderer != nullptr)
+            {
+                m_renderer->SetBackground(0u);
+            }
+
+            if (m_distortion.backgroundRT.id != 0)
+            {
+                UnloadRenderTexture(
+                    m_distortion.backgroundRT
+                );
+
+                m_distortion.backgroundRT = {};
+            }
+        }
+
         DistortionState m_distortion;
         SceneState m_scene;
 
