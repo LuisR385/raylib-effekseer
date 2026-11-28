@@ -1133,7 +1133,7 @@ namespace Rayseer
             }
 
             if (m_distortion.enabled) {
-                if (!CaptureBackGround(rlGetActiveCamera(), GetRenderWidth(), GetRenderHeight())) {
+                if (!CaptureBackGround(rlGetActiveFramebuffer(), GetRenderWidth(), GetRenderHeight())) {
                     return false;
                 }
 
