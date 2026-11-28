@@ -1381,7 +1381,8 @@ namespace Rayseer
             }
 
 
-            RenderTexture2D newTarget = LoadRenderTexture2D(width, height);
+            RenderTexture2D newTarget = LoadRenderTexture(width, height);
+            
 
 
             rlEnableFramebuffer(previousFBO);
@@ -1447,7 +1448,7 @@ namespace Rayseer
 
 
             // 現在の描画先をコピー元とする
-            if (sourceFBO != previousFBO)
+            if (srcFBO != previousFBO)
             {
                 return false;
             }
