@@ -1166,6 +1166,80 @@ namespace Rayseer
             return m_renderer->EndRendering();
         }
 
+        //NOTE : WIP now.
+        bool BeginScene()
+        {
+            if (!IsReady() || m_scene.active)
+            {
+                return false;
+            }
+
+            // RenderTextureのネストを禁止する
+            if (rlGetActiveFramebuffer() != 0)
+            {
+                return false;
+            }
+
+            if (!EnsureSceneTexture(
+                    GetRenderWidth(),
+                    GetRenderHeight()))
+            {
+                return false;
+            }
+
+            BeginTextureMode(m_scene.mainRT);
+
+            m_scene.active = true;
+
+            return true;
+        }
+
+        //NOTE : WIP now.
+        bool EndScene()
+        {
+            if (!IsReady() || !m_scene.active)
+            {
+                return false;
+            }
+
+            if (rlGetActiveFramebuffer() != m_scene.mainRT.id)
+            {
+                return false;
+            }
+
+            EndTextureMode();
+
+            m_scene.active = false;
+
+            const Texture2D& texture =
+                m_scene.mainRT.texture;
+
+            const Rectangle source = {
+                0.0f,
+                0.0f,
+                static_cast<float>(texture.width),
+                -static_cast<float>(texture.height)
+            };
+
+            const Rectangle destination = {
+                0.0f,
+                0.0f,
+                static_cast<float>(GetScreenWidth()),
+                static_cast<float>(GetScreenHeight())
+            };
+
+            DrawTexturePro(
+                texture,
+                source,
+                destination,
+                Vector2{ 0.0f, 0.0f },
+                0.0f,
+                WHITE
+            );
+
+            return true;
+        }
+
         //Effekseer側のRenderer ref.
         //effekseer renderer reference. (NATIVE API)
         EffekseerRendererGL::RendererRef GetNativeRendererRef() const noexcept
